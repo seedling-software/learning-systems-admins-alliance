@@ -1,0 +1,62 @@
+---
+// Email-only newsletter sign-up. Posts a "waitlist" sign-up to Greenhouse, which
+// then emails a confirm link. Nobody gets an issue until they click it.
+import { site } from '../lib/site.js';
+---
+<form class="nl-form" id="nl-form" data-endpoint={site.signupUrl} novalidate>
+  <label for="nl-email">Your email</label>
+  <div class="nl-row">
+    <input id="nl-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="nl-email-err nl-note" />
+    <button type="submit" class="btn">Subscribe</button>
+  </div>
+  <p class="field-error" id="nl-email-err"></p>
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <p class="nl-fine">Free, weekly. We'll email you once to confirm. No tracking, and you can unsubscribe anytime. See our <a href="/privacy">privacy policy</a>.</p>
+  <p class="form-note" id="nl-note" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.getElementById('nl-form') as HTMLFormElement;
+  const input = document.getElementById('nl-email') as HTMLInputElement;
+  const err = document.getElementById('nl-email-err') as HTMLElement;
+  const note = document.getElementById('nl-note') as HTMLElement;
+  const button = form.querySelector('button') as HTMLButtonElement;
+  const say = (text: string, ok = false) => {
+    note.textContent = text;
+    note.classList.toggle('ok', ok);
+    note.classList.toggle('err', !ok);
+  };
+  input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say('');
+    const email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      err.textContent = email ? 'That email address doesn’t look right. Please check it.' : 'Please enter your email address.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      return;
+    }
+    const website = (form.elements.namedItem('website') as HTMLInputElement).value;
+    button.disabled = true;
+    say('Sending…', true);
+    try {
+      const res = await fetch(form.dataset.endpoint as string, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'waitlist', email, page: location.href, website }),
+      });
+      if (res.ok) {
+        form.reset();
+        say('Almost done: check your inbox for an email from us and click the link to confirm.', true);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        say(data.message || 'Something went wrong. Please try again in a moment.');
+      }
+    } catch {
+      say("We couldn't send that just now. Please try again in a moment.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

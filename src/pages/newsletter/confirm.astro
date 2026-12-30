@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import TokenAction from '../../components/TokenAction.astro';
+---
+<Base title="Confirm your subscription" noindex>
+  <section class="section">
+    <div class="wrap token-wrap">
+      <p class="eyebrow"><span class="rule"></span>LSAA Weekly</p>
+      <h1>Confirm your subscription</h1>
+      <TokenAction
+        action="confirm"
+        button="Yes, send me the newsletter"
+        doneTitle="You're subscribed."
+        doneText="Your first issue arrives on the next Wednesday. Every issue has an unsubscribe link at the bottom."
+      >
+        <p class="body">Press the button to start getting LSAA Weekly. If you didn't ask for it, just close this page and you won't hear from us.</p>
+        <p slot="after"><a href="/newsletter">Read past issues</a></p>
+      </TokenAction>
+    </div>
+  </section>
+</Base>

@@ -8,8 +8,10 @@ import { site } from '../lib/site.js';
 interface Props {
   title?: string;
   description?: string;
+  /** Always hide this page from search engines, even after launch (e.g. confirm links). */
+  noindex?: boolean;
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -22,7 +24,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {!site.launched && <meta name="robots" content="noindex, nofollow" />}
+    {(!site.launched || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -40,6 +42,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
           <a href="/#about">About</a>
           <a href="/#membership">Membership</a>
           <a href="/#sponsors">Sponsors</a>
+          <a href="/newsletter" aria-current={current('/newsletter')}>Newsletter</a>
           <a href="/#join" class="btn btn-small">Join the list</a>
         </nav>
       </div>
@@ -57,6 +60,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
         </a>
         <p>An independent professional association. Not affiliated with any LMS vendor.</p>
         <nav class="footer-nav" aria-label="Footer">
+          <a href="/newsletter" aria-current={current('/newsletter')}>Newsletter</a>
           <a href="/privacy" aria-current={current('/privacy')}>Privacy</a>
           <a href="/terms" aria-current={current('/terms')}>Terms</a>
           <a href="/?topic=question#join">Contact</a>

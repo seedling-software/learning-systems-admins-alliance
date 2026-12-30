@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import { getIssues } from '../../lib/archive.js';
+import { renderBody, formatDate } from '../../lib/issue.js';
+
+export function getStaticPaths() {
+  return getIssues().map((issue) => ({ params: { slug: issue.slug }, props: { issue } }));
+}
+const { issue } = Astro.props;
+const html = renderBody(issue.body, 'web');
+---
+<Base title={issue.subject} description={issue.preheader}>
+  <article class="section policy">
+    <div class="wrap policy-wrap">
+      <header class="policy-head">
+        <p class="eyebrow"><span class="rule"></span>LSAA Weekly · Issue {issue.number}</p>
+        <h1>{issue.subject}</h1>
+        <p class="policy-date">{formatDate(issue.date)}</p>
+        {!issue.published && <p class="policy-draft">Draft preview. This issue hasn't been sent, and only shows on this computer.</p>}
+      </header>
+      <div class="issue-body" set:html={html} />
+      <p class="issue-source-note">
+        We summarize vendors' public release notes in our own words. Always check the linked source before changing settings.
+      </p>
+      <div class="nl-card nl-card-inline" id="subscribe">
+        <h2>Get the next issue</h2>
+        <NewsletterSignup />
+      </div>
+      <p><a href="/newsletter">&larr; All issues</a></p>
+    </div>
+  </article>
+</Base>

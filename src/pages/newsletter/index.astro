@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import { getIssues } from '../../lib/archive.js';
+import { formatDate } from '../../lib/issue.js';
+
+const issues = getIssues();
+---
+<Base title="Newsletter" description="LSAA Weekly: what changed this week in Canvas, Blackboard, D2L Brightspace, Moodle and Schoology, in plain language. Free.">
+  <section class="section nl-hero">
+    <div class="wrap nl-grid">
+      <div>
+        <p class="eyebrow"><span class="rule"></span>LSAA Weekly</p>
+        <h1>What changed in your LMS this week, <em>in five minutes.</em></h1>
+        <p class="lede">
+          Every Wednesday: the changes in Canvas, Blackboard, D2L Brightspace, Moodle and Schoology
+          that matter to admins, in plain language, with a link to the vendor's own notes.
+        </p>
+        <ul class="checklist nl-points">
+          <li>What changed, and whether you need to act</li>
+          <li>Release and test-site dates coming up</li>
+          <li>One practical tip</li>
+        </ul>
+      </div>
+      <div class="nl-card" id="subscribe">
+        <h2>Get it every Wednesday</h2>
+        <NewsletterSignup />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap policy-wrap">
+      <h2 class="nl-archive-title">Past issues</h2>
+      {issues.length === 0 ? (
+        <p class="body">The first issue is on its way. Subscribe above and you'll get it as soon as it's out.</p>
+      ) : (
+        <ul class="issue-list">
+          {issues.map((i) => (
+            <li>
+              <a href={`/newsletter/${i.slug}`}>
+                <span class="issue-meta">Issue {i.number} · {formatDate(i.date)}{!i.published && ' · Draft, not sent'}</span>
+                <span class="issue-title">{i.subject}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Base>

@@ -10,6 +10,10 @@ A small static site (Astro). Replaces, for now, the full membership platform in
   Styles: `src/styles/site.css`.
 - Pages: `src/pages/index.astro` (home), `privacy.astro`, `terms.astro`.
 - Sign-up form: `src/components/JoinForm.astro`.
+- Newsletter: issues in `newsletter/issues/*.md`. How to make one is in `newsletter/README.md`.
+  - Pages: `src/pages/newsletter/` (sign-up and archive, one page per issue, confirm, unsubscribe).
+  - Email template and Markdown rules: `src/lib/issue.js`.
+  - `pnpm newsletter <date>` writes the file the Greenhouse Mac app imports.
 
 ## The sign-up form
 Posts JSON from the visitor's browser to Greenhouse (`/api/signups/<entity id>`). There's no backend here.
@@ -19,6 +23,13 @@ Posts JSON from the visitor's browser to Greenhouse (`/api/signups/<entity id>`)
   `answers: { lms, school_type }`. Always send the exact wording from `src/lib/site.js`.
 - Sponsors: `name`, `organization` (company), `message`.
 - `website` is a hidden honeypot. `page` is the address the form was sent from.
+- A `waitlist` sign-up also starts the newsletter's confirm step: Greenhouse emails one confirm link.
+
+## Newsletter confirm and unsubscribe
+Email links open `/newsletter/confirm#t=<token>` or `/newsletter/unsubscribe#t=<token>`. Opening a link does
+nothing by itself, because mail filters open links automatically. The person presses a button, which sends
+`POST <newsletterApi>/confirm` or `/unsubscribe` with `{ token }`. Greenhouse answers 200 `{ ok: true }`, or 400
+`{ message }` for a bad or expired link. The token sits after `#`, so it never reaches a server log.
 
 ## Before launch
 - **Privacy and Terms are plain-language templates.** A CPA or lawyer must review them,

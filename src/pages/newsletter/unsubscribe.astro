@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import TokenAction from '../../components/TokenAction.astro';
+---
+<Base title="Unsubscribe" noindex>
+  <section class="section">
+    <div class="wrap token-wrap">
+      <p class="eyebrow"><span class="rule"></span>LSAA Weekly</p>
+      <h1>Unsubscribe from LSAA Weekly</h1>
+      <TokenAction
+        action="unsubscribe"
+        button="Unsubscribe me"
+        doneTitle="You're unsubscribed."
+        doneText="You won't get any more issues. We keep your address marked as unsubscribed so we don't email you again."
+      >
+        <p class="body">Press the button and we'll stop sending you the newsletter right away.</p>
+        <p slot="after">Changed your mind? <a href="/newsletter#subscribe">Subscribe again</a>.</p>
+        <Fragment slot="again">Try the unsubscribe link in a more recent issue, or <a href="/?topic=question#join">contact us</a> with your email address and we'll remove you.</Fragment>
+      </TokenAction>
+    </div>
+  </section>
+</Base>

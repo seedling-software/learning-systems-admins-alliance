@@ -1,0 +1,81 @@
+---
+// The page an email link opens (confirm or unsubscribe). Opening the link does nothing
+// by itself, because school mail filters open links automatically; the person presses
+// the button. The code from the email sits after "#t=" so it never reaches a server log.
+import { site } from '../lib/site.js';
+interface Props {
+  action: 'confirm' | 'unsubscribe';
+  button: string;
+  doneTitle: string;
+  doneText: string;
+}
+const { action, button, doneTitle, doneText } = Astro.props;
+---
+<div class="token-card" data-action={action} data-endpoint={`${site.newsletterApi}/${action}`}>
+  <div class="token-ask">
+    <slot />
+    <button type="button" class="btn token-btn">{button}</button>
+  </div>
+  <div class="token-done" hidden>
+    <h2>{doneTitle}</h2>
+    <p>{doneText}</p>
+    <slot name="after" />
+  </div>
+  <p class="token-msg" role="status" aria-live="polite"></p>
+  <p class="token-again" hidden>
+    <slot name="again"><a href="/newsletter#subscribe">Sign up again</a> to get a fresh link.</slot>
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.token-card').forEach((card) => {
+    const ask = card.querySelector('.token-ask') as HTMLElement;
+    const done = card.querySelector('.token-done') as HTMLElement;
+    const msg = card.querySelector('.token-msg') as HTMLElement;
+    const again = card.querySelector('.token-again') as HTMLElement;
+    const btn = card.querySelector('.token-btn') as HTMLButtonElement;
+
+    // Read the code, then take it out of the address bar so it isn't shared or bookmarked.
+    const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+    const fail = (text: string) => {
+      msg.textContent = text;
+      msg.className = 'token-msg err';
+      again.hidden = false;
+    };
+    if (!token) {
+      ask.hidden = true;
+      fail('This link is missing its code. Please use the link from the email exactly as it came.');
+      return;
+    }
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      msg.className = 'token-msg';
+      msg.textContent = 'One moment…';
+      try {
+        const res = await fetch(card.dataset.endpoint as string, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        if (res.ok) {
+          ask.hidden = true;
+          msg.textContent = '';
+          done.hidden = false;
+          (done.querySelector('h2') as HTMLElement).setAttribute('tabindex', '-1');
+          (done.querySelector('h2') as HTMLElement).focus();
+        } else {
+          const data = await res.json().catch(() => ({}));
+          // A bad or expired link won't work on a second try, so offer a fresh one instead.
+          ask.hidden = true;
+          fail(data.message || 'This link didn’t work. It may have expired.');
+        }
+      } catch {
+        msg.textContent = "We couldn't reach our server just now. Please try again in a moment.";
+        msg.className = 'token-msg err';
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
