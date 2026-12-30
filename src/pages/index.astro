@@ -1,10 +1,7 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/playfair-display';
-import '../styles/site.css';
-import { site } from '../lib/site.js';
-
-const year = new Date().getFullYear();
+import Base from '../layouts/Base.astro';
+import JoinForm from '../components/JoinForm.astro';
+import { site, platforms } from '../lib/site.js';
 
 const audience = [
   'LMS administrators',
@@ -12,8 +9,6 @@ const audience = [
   'E-learning and ed-tech managers',
   'Help desk and support staff for learning systems',
 ];
-
-const platforms = ['Canvas', 'Blackboard', 'D2L Brightspace', 'Moodle', 'Schoology'];
 
 const building = [
   {
@@ -63,275 +58,141 @@ const nodes = [
   [80, 120, 3], [380, 140, 3], [120, 380, 3], [400, 400, 3], [40, 260, 2.5], [460, 280, 2.5], [230, 480, 3], [220, 180, 2.5],
 ];
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.name}</title>
-    <meta name="description" content={site.description} />
-    {!site.launched && <meta name="robots" content="noindex, nofollow" />}
-    <meta property="og:title" content={site.name} />
-    <meta property="og:description" content={site.description} />
-    <meta property="og:type" content="website" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <header class="header">
-      <div class="wrap header-inner">
-        <a href="#top" class="brand" aria-label={`${site.name}, home`}>
-          <span class="mark">{site.initials}</span>
-          <span class="brand-name">{site.name}</span>
-        </a>
-        <nav class="nav" aria-label="Main">
-          <a href="#about">About</a>
-          <a href="#membership">Membership</a>
-          <a href="#sponsors">Sponsors</a>
-          <a href="#join" class="btn btn-small">Join the list</a>
-        </nav>
-      </div>
-    </header>
-
-    <main id="top">
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="rule"></span>Professional association &middot; Founding cohort</p>
-            <h1>The network<br /><em>built for</em><br />LMS admins.</h1>
-            <p class="lede">
-              A professional community for the people who run learning management systems in
-              higher ed, K-12 and beyond. Membership is free.
-            </p>
-            <div class="actions">
-              <a href="#join" class="btn">Join the list <span aria-hidden="true">&rarr;</span></a>
-              <a href="#sponsors" class="btn btn-ghost">Sponsor or advertise</a>
-            </div>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 500 600" preserveAspectRatio="xMidYMid slice">
-              {lines.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} />)}
-              {nodes.map(([cx, cy, r], i) => <circle class="pulse" cx={cx} cy={cy} r={r} style={`animation-delay:${i * 0.3}s`} />)}
-              <circle class="float" cx="260" cy="300" r="10" />
-            </svg>
+<Base>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="rule"></span>Professional association &middot; Founding cohort</p>
+          <h1>The network<br /><em>built for</em><br />LMS admins.</h1>
+          <p class="lede">
+            A professional community for the people who run learning management systems in
+            higher ed, K-12 and beyond. Membership is free.
+          </p>
+          <div class="actions">
+            <a href="#join" class="btn">Join the list <span aria-hidden="true">&rarr;</span></a>
+            <a href="#sponsors" class="btn btn-ghost">Sponsor or advertise</a>
           </div>
         </div>
-      </section>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 500 600" preserveAspectRatio="xMidYMid slice">
+            {lines.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} />)}
+            {nodes.map(([cx, cy, r], i) => <circle class="pulse" cx={cx} cy={cy} r={r} style={`animation-delay:${i * 0.3}s`} />)}
+            <circle class="float" cx="260" cy="300" r="10" />
+          </svg>
+        </div>
+      </div>
+    </section>
 
-      <section id="about" class="section">
-        <div class="wrap about-grid">
-          <div>
-            <p class="eyebrow">Who it's for</p>
-            <h2>Your peers, in one place.</h2>
-            <p class="body">
-              LMS admins keep teaching and learning running, yet many work as a team of one.
-              The Alliance connects you with people who do the same job, on the same platforms,
-              with the same problems.
-            </p>
-            <ul class="tags">
-              {platforms.map((p) => <li>{p}</li>)}
-              <li class="plain">and others</li>
-            </ul>
-          </div>
-          <ul class="checklist">
-            {audience.map((a) => <li>{a}</li>)}
+    <section id="about" class="section">
+      <div class="wrap about-grid">
+        <div>
+          <p class="eyebrow">Who it's for</p>
+          <h2>Your peers, in one place.</h2>
+          <p class="body">
+            LMS admins keep teaching and learning running, yet many work as a team of one.
+            The Alliance connects you with people who do the same job, on the same platforms,
+            with the same problems.
+          </p>
+          <ul class="tags">
+            {platforms.map((p) => <li>{p}</li>)}
+            <li class="plain">and others</li>
           </ul>
         </div>
-      </section>
+        <ul class="checklist">
+          {audience.map((a) => <li>{a}</li>)}
+        </ul>
+      </div>
+    </section>
 
-      <section class="section section-alt">
-        <div class="wrap">
-          <div class="center">
-            <p class="eyebrow">What we're building</p>
-            <h2>Starting now, growing with members.</h2>
-          </div>
-          <div class="cards">
-            {building.map((b) => (
-              <div class="card">
-                <div class="icon">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
-                </div>
-                <h3>{b.title}</h3>
-                <p>{b.text}</p>
-              </div>
-            ))}
-          </div>
+    <section class="section section-alt">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow">What we're building</p>
+          <h2>Starting now, growing with members.</h2>
         </div>
-      </section>
+        <div class="cards">
+          {building.map((b) => (
+            <div class="card">
+              <div class="icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
+              </div>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-      <section id="membership" class="section">
-        <div class="wrap">
-          <div class="center">
-            <p class="eyebrow">Membership</p>
-            <h2>Free to join. No dues.</h2>
-            <p class="body narrow">
-              Membership costs nothing. The Alliance is paid for by sponsors and advertisers,
-              so it stays free for the people it serves.
-            </p>
-          </div>
-          <div class="panel">
-            <div class="panel-bar"></div>
-            <div class="panel-grid">
-              <div>
-                <div class="panel-brand">
-                  <span class="mark">{site.initials}</span>
-                  <span>{site.name}</span>
-                </div>
-                <p class="panel-label">Founding membership</p>
-                <p class="price">Free</p>
-                <p class="panel-note">Join before launch and you're a founding member.</p>
-                <a href="#join" class="btn btn-block">Join the list <span aria-hidden="true">&rarr;</span></a>
+    <section id="membership" class="section">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow">Membership</p>
+          <h2>Free to join. No dues.</h2>
+          <p class="body narrow">
+            Membership costs nothing. The Alliance is paid for by sponsors and advertisers,
+            so it stays free for the people it serves.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="panel-bar"></div>
+          <div class="panel-grid">
+            <div>
+              <div class="panel-brand">
+                <span class="mark">{site.initials}</span>
+                <span>{site.name}</span>
               </div>
-              <div class="panel-list">
-                <p class="panel-label">What's included</p>
-                <ul>
-                  {included.map((i) => <li>{i}</li>)}
-                </ul>
-              </div>
+              <p class="panel-label">Founding membership</p>
+              <p class="price">Free</p>
+              <p class="panel-note">Join before launch and you're a founding member.</p>
+              <a href="#join" class="btn btn-block">Join the list <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="panel-list">
+              <p class="panel-label">What's included</p>
+              <ul>
+                {included.map((i) => <li>{i}</li>)}
+              </ul>
             </div>
           </div>
         </div>
-      </section>
-
-      <section id="sponsors" class="section section-alt">
-        <div class="wrap">
-          <div class="center">
-            <p class="eyebrow">Sponsors and advertisers</p>
-            <h2>Reach the people who run the LMS.</h2>
-            <p class="body narrow">
-              Our members choose, configure and support the platforms their schools use.
-              If your product or service helps them, we'd like to hear from you.
-            </p>
-          </div>
-          <div class="cards">
-            {sponsorships.map((s) => (
-              <div class="card">
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
-          <div class="center">
-            <a href="#join" class="btn" data-pick="sponsor">Talk to us about sponsoring</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="join" class="section dark">
-        <div class="wrap join-grid">
-          <div>
-            <p class="eyebrow">Founding cohort open</p>
-            <h2>Join the <em>list.</em></h2>
-            <p class="body">
-              Tell us a little about yourself. We'll let you know as the newsletter, directory and
-              forum open. No spam, and you can leave any time.
-            </p>
-          </div>
-          <form class="form" id="join-form" action={site.signupUrl} method="post" novalidate>
-            <fieldset class="pick">
-              <legend>I'm interested in</legend>
-              <label class="choice"><input type="radio" name="kind" value="waitlist" checked /> Joining (free)</label>
-              <label class="choice"><input type="radio" name="kind" value="sponsor" /> Sponsoring or advertising</label>
-            </fieldset>
-            <label><span>Name</span><input name="name" autocomplete="name" maxlength="200" /></label>
-            <label><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="320" /></label>
-            <label><span>Job title <span class="opt">(optional)</span></span><input name="role" autocomplete="organization-title" maxlength="200" /></label>
-            <label><span data-for="waitlist">School or organization <span class="opt">(optional)</span></span><span data-for="sponsor" hidden>Company <span class="opt">(optional)</span></span><input name="organization" autocomplete="organization" maxlength="200" /></label>
-            <label data-for="waitlist"><span>Which LMS do you work with? <span class="opt">(optional)</span></span>
-              <select name="lms">
-                <option value="">Choose one</option>
-                {platforms.map((p) => <option>{p}</option>)}
-                <option>Other</option>
-              </select>
-            </label>
-            <label data-for="sponsor" hidden><span>What would you like to talk about? <span class="opt">(optional)</span></span>
-              <textarea name="message" rows="4" maxlength="2000"></textarea>
-            </label>
-            <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-            <button type="submit" class="btn btn-block">Send <span aria-hidden="true">&rarr;</span></button>
-            <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="wrap footer-inner">
-        <div class="brand">
-          <span class="mark">{site.initials}</span>
-          <span class="brand-name">{site.name}</span>
-        </div>
-        <p>An independent professional association. Not affiliated with any LMS vendor.</p>
-        <p>&copy; {year} {site.name}</p>
       </div>
-    </footer>
+    </section>
 
-    <script>
-      const form = document.getElementById('join-form') as HTMLFormElement;
-      const note = document.getElementById('form-note') as HTMLElement;
-      const button = form.querySelector('button') as HTMLButtonElement;
+    <section id="sponsors" class="section section-alt">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow">Sponsors and advertisers</p>
+          <h2>Reach the people who run the LMS.</h2>
+          <p class="body narrow">
+            Our members choose, configure and support the platforms their schools use.
+            If your product or service helps them, we'd like to hear from you.
+          </p>
+        </div>
+        <div class="cards">
+          {sponsorships.map((s) => (
+            <div class="card">
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
+        <div class="center">
+          <a href="#join" class="btn" data-pick="sponsor">Talk to us about sponsoring</a>
+        </div>
+      </div>
+    </section>
 
-      // Show the fields that fit the choice: members or sponsors.
-      const showFor = (kind: string) => {
-        form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
-          el.hidden = el.dataset.for !== kind;
-        });
-      };
-      form.querySelectorAll<HTMLInputElement>('input[name=kind]').forEach((r) =>
-        r.addEventListener('change', () => showFor(r.value)),
-      );
-      document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) =>
-        a.addEventListener('click', () => {
-          const r = form.querySelector<HTMLInputElement>(`input[name=kind][value=${a.dataset.pick}]`);
-          if (r) { r.checked = true; showFor(r.value); }
-        }),
-      );
-
-      const say = (text: string, ok = false) => {
-        note.textContent = text;
-        note.classList.toggle('ok', ok);
-        note.classList.toggle('err', !ok);
-      };
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const d = new FormData(form);
-        const get = (k: string) => String(d.get(k) || '').trim();
-        const email = get('email');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          say('Please enter a valid email address.');
-          (form.elements.namedItem('email') as HTMLInputElement).focus();
-          return;
-        }
-        const kind = get('kind') === 'sponsor' ? 'sponsor' : 'waitlist';
-        const message = kind === 'sponsor' ? get('message') : (get('lms') ? `LMS: ${get('lms')}` : '');
-        const body: Record<string, string> = { kind, email, page: location.href, website: get('website') };
-        for (const [k, v] of [['name', get('name')], ['organization', get('organization')], ['role', get('role')], ['message', message]]) {
-          if (v) body[k] = v;
-        }
-        button.disabled = true;
-        say('Sending…', true);
-        try {
-          const res = await fetch(form.action, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          if (res.ok) {
-            form.reset();
-            showFor('waitlist');
-            say(kind === 'sponsor'
-              ? "Thanks! We'll be in touch about sponsoring soon."
-              : "Thanks! You're on the list. We'll be in touch as things open.", true);
-          } else {
-            const data = await res.json().catch(() => ({}));
-            say(data.message || 'Something went wrong. Please try again in a moment.');
-          }
-        } catch {
-          say("We couldn't send that just now. Please try again in a moment.");
-        } finally {
-          button.disabled = false;
-        }
-      });
-    </script>
-  </body>
-</html>
+    <section id="join" class="section dark">
+      <div class="wrap join-grid">
+        <div>
+          <p class="eyebrow">Founding cohort open</p>
+          <h2>Join the <em>list.</em></h2>
+          <p class="body">
+            Tell us a little about yourself. We'll let you know as the newsletter, directory and
+            forum open. No spam, and you can leave any time.
+          </p>
+        </div>
+        <JoinForm />
+      </div>
+    </section>
+</Base>

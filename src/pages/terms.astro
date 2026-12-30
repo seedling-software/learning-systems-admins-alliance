@@ -1,0 +1,76 @@
+---
+// Plain-language terms of use. A general template: a CPA or lawyer must review it before
+// launch, and add anything legal it needs, such as which state's law applies (see README).
+import Base from '../layouts/Base.astro';
+import PolicyHeader from '../components/PolicyHeader.astro';
+import ContactLine from '../components/ContactLine.astro';
+import { site } from '../lib/site.js';
+---
+<Base title="Terms" description={`The terms for using the ${site.name} website.`}>
+  <article class="section policy">
+    <div class="wrap policy-wrap">
+      <PolicyHeader
+        title="Terms of use"
+        intro={`The ground rules for using this website and joining the ${site.name} (“we”). By using the site, you agree to them.`}
+      />
+
+      <h2>Membership</h2>
+      <p>
+        Joining the Alliance is free. Right now, joining means being on our list: we'll keep you posted
+        as the newsletter, directory, forum and other features open. When member accounts arrive, we'll
+        explain any extra rules that come with them before you sign up.
+      </p>
+      <p>Please give us accurate information, and use your own email address.</p>
+
+      <h2>Using the site</h2>
+      <p>Please don't:</p>
+      <ul>
+        <li>Send spam, or use the form for anything other than its purpose.</li>
+        <li>Try to break, overload or get around the site's security.</li>
+        <li>Pretend to be someone else.</li>
+        <li>Collect other people's information from the site.</li>
+      </ul>
+
+      <h2>Sponsors and advertisers</h2>
+      <p>
+        The Alliance is free because sponsors and advertisers support it. We'll always label sponsored
+        content clearly. A sponsorship or ad isn't an endorsement by the Alliance. Do your own homework
+        before buying any product or service.
+      </p>
+      <p>Sponsorships and advertising will have their own written agreements. These terms don't cover them.</p>
+
+      <h2>Independence and trademarks</h2>
+      <p>
+        The Alliance is independent. It isn't affiliated with, endorsed by or sponsored by any LMS
+        vendor. Product names such as Canvas, Blackboard, D2L Brightspace, Moodle and Schoology belong
+        to their owners. We use them only to describe the platforms our members work with.
+      </p>
+
+      <h2>Information on this site</h2>
+      <p>
+        We share information to help LMS admins, but it's general information, not professional
+        advice for your situation. We work to keep it accurate, but we can't promise it's complete or
+        always up to date. Links to other websites are for convenience. We don't control those sites.
+      </p>
+
+      <h2>Our content</h2>
+      <p>
+        The text, design and logo on this site belong to the Alliance. You're welcome to share links
+        and short quotes with credit. Please ask before reusing anything more.
+      </p>
+
+      <h2>Your privacy</h2>
+      <p>Our <a href="/privacy">privacy policy</a> explains what we collect and how we use it.</p>
+
+      <h2>Changes</h2>
+      <p>
+        The Alliance is new and still growing, so the site and these terms will change. When we update
+        the terms, we'll change the date at the top. If a change is significant, we'll also tell people
+        on our list by email.
+      </p>
+
+      <h2>Questions</h2>
+      <p><ContactLine /></p>
+    </div>
+  </article>
+</Base>

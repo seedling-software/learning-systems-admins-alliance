@@ -1,0 +1,185 @@
+---
+// The sign-up form. It posts to Greenhouse (see README for the fields).
+// Three uses: join (free), sponsor, or ask a question. Only email is required.
+import { site, roles, lmsChoices, schoolTypes } from '../lib/site.js';
+---
+<form class="form" id="join-form" data-endpoint={site.signupUrl} novalidate>
+  <fieldset class="pick">
+    <legend>What brings you here?</legend>
+    <label class="choice"><input type="radio" name="kind" value="waitlist" checked /> Joining (free)</label>
+    <label class="choice"><input type="radio" name="kind" value="sponsor" /> Sponsoring or advertising</label>
+    <label class="choice"><input type="radio" name="kind" value="contact" /> A question or request</label>
+  </fieldset>
+
+  <p class="form-hint">Only email is required.</p>
+
+  <div class="field">
+    <label for="f-email">Email</label>
+    <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="f-email-err" />
+    <p class="field-error" id="f-email-err"></p>
+  </div>
+
+  <div class="field">
+    <label for="f-name">Name</label>
+    <input id="f-name" name="name" autocomplete="name" maxlength="200" />
+  </div>
+
+  <div class="field" data-for="waitlist">
+    <label for="f-role">Your role</label>
+    <select id="f-role" name="role">
+      <option value="">Choose one</option>
+      {roles.map((r) => <option>{r}</option>)}
+    </select>
+  </div>
+
+  <div class="field" data-for="waitlist">
+    <label for="f-lms">Which LMS do you work with?</label>
+    <select id="f-lms" name="lms">
+      <option value="">Choose one</option>
+      {lmsChoices.map((p) => <option>{p}</option>)}
+    </select>
+  </div>
+
+  <div class="field" data-for="waitlist">
+    <label for="f-school-type">Kind of school or organization</label>
+    <select id="f-school-type" name="school_type">
+      <option value="">Choose one</option>
+      {schoolTypes.map((t) => <option>{t}</option>)}
+    </select>
+  </div>
+
+  <div class="field" data-for="waitlist sponsor">
+    <label for="f-org"><span data-for="waitlist">School or organization name</span><span data-for="sponsor" hidden>Company</span></label>
+    <input id="f-org" name="organization" autocomplete="organization" maxlength="200" />
+  </div>
+
+  <div class="field" data-for="sponsor contact" hidden>
+    <label for="f-message"><span data-for="sponsor">What would you like to talk about?</span><span data-for="contact" hidden>How can we help? <span class="req">(required)</span></span></label>
+    <textarea id="f-message" name="message" rows="4" maxlength="5000" aria-describedby="f-message-err"></textarea>
+    <p class="field-error" id="f-message-err"></p>
+  </div>
+
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+  <button type="submit" class="btn btn-block">Send <span aria-hidden="true">&rarr;</span></button>
+  <p class="form-consent">We'll only email you about the Alliance. Unsubscribe anytime. See our <a href="/privacy">privacy policy</a>.</p>
+  <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.getElementById('join-form') as HTMLFormElement;
+  const note = document.getElementById('form-note') as HTMLElement;
+  const button = form.querySelector('button') as HTMLButtonElement;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  type Kind = 'waitlist' | 'sponsor' | 'contact';
+  const kinds: Kind[] = ['waitlist', 'sponsor', 'contact'];
+
+  // Errors sit next to their field and are read out by screen readers.
+  const showError = (name: string, text: string) => {
+    const input = field(name);
+    const err = document.getElementById(`${input.id}-err`) as HTMLElement;
+    err.textContent = text;
+    input.setAttribute('aria-invalid', 'true');
+  };
+  const clearError = (name: string) => {
+    const input = field(name);
+    const err = document.getElementById(`${input.id}-err`);
+    if (err) err.textContent = '';
+    input.removeAttribute('aria-invalid');
+  };
+  // Show only the fields that fit the choice.
+  const showFor = (kind: Kind) => {
+    form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+      el.hidden = !(el.dataset.for || '').split(' ').includes(kind);
+    });
+    clearError('message');
+  };
+  const pick = (kind: string | null | undefined) => {
+    if (!kind || !kinds.includes(kind as Kind)) return;
+    const r = form.querySelector<HTMLInputElement>(`input[name=kind][value=${kind}]`);
+    if (r) { r.checked = true; showFor(kind as Kind); }
+  };
+  form.querySelectorAll<HTMLInputElement>('input[name=kind]').forEach((r) =>
+    r.addEventListener('change', () => showFor(r.value as Kind)),
+  );
+  // Links like <a data-pick="sponsor"> or /?topic=question pick a choice for the visitor.
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) =>
+    a.addEventListener('click', () => pick(a.dataset.pick)),
+  );
+  const topic = new URLSearchParams(location.search).get('topic');
+  pick(topic === 'question' ? 'contact' : topic);
+
+  ['email', 'message'].forEach((n) => field(n).addEventListener('input', () => clearError(n)));
+
+  const say = (text: string, ok = false) => {
+    note.textContent = text;
+    note.classList.toggle('ok', ok);
+    note.classList.toggle('err', !ok);
+  };
+
+  const thanks: Record<Kind, string> = {
+    waitlist: "Thanks! You're on the list. We'll be in touch as things open.",
+    sponsor: "Thanks! We'll be in touch about sponsoring soon.",
+    contact: "Thanks! We got your message and will reply by email.",
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const get = (k: string) => String(d.get(k) || '').trim();
+    const kind = (kinds.includes(get('kind') as Kind) ? get('kind') : 'waitlist') as Kind;
+    say('');
+
+    let firstBad = '';
+    const email = get('email');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('email', email ? 'That email address doesn’t look right. Please check it.' : 'Please enter your email address.');
+      firstBad ||= 'email';
+    }
+    if (kind === 'contact' && !get('message')) {
+      showError('message', 'Please tell us what you need.');
+      firstBad ||= 'message';
+    }
+    if (firstBad) { field(firstBad).focus(); return; }
+
+    // Send only what fits the choice. LMS and school type go in Greenhouse's `answers`.
+    const body: Record<string, unknown> = { kind, email, page: location.href, website: get('website') };
+    const add = (k: string, v: string) => { if (v) body[k] = v; };
+    add('name', get('name'));
+    if (kind === 'waitlist') {
+      add('role', get('role'));
+      add('organization', get('organization'));
+      const answers: Record<string, string> = {};
+      if (get('lms')) answers.lms = get('lms');
+      if (get('school_type')) answers.school_type = get('school_type');
+      if (Object.keys(answers).length) body.answers = answers;
+    } else if (kind === 'sponsor') {
+      add('organization', get('organization'));
+      add('message', get('message'));
+    } else {
+      add('message', get('message'));
+    }
+
+    button.disabled = true;
+    say('Sending…', true);
+    try {
+      const res = await fetch(form.dataset.endpoint as string, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        form.reset();
+        showFor('waitlist');
+        say(thanks[kind], true);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        say(data.message || 'Something went wrong. Please try again in a moment.');
+      }
+    } catch {
+      say("We couldn't send that just now. Please try again in a moment.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

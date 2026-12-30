@@ -1,0 +1,7 @@
+---
+// How to reach us. Uses the email once site.contactEmail is set; until then, the form.
+import { site } from '../lib/site.js';
+---
+{site.contactEmail
+  ? <>Email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</>
+  : <>Use the <a href="/?topic=question#join">contact form</a> and choose “A question or request.”</>}

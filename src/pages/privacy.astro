@@ -1,0 +1,98 @@
+---
+// Plain-language privacy policy. A general template: a CPA or lawyer must review it before
+// launch (see README). Keep it true to what the site actually does.
+import Base from '../layouts/Base.astro';
+import PolicyHeader from '../components/PolicyHeader.astro';
+import ContactLine from '../components/ContactLine.astro';
+import { site } from '../lib/site.js';
+---
+<Base title="Privacy" description={`How the ${site.name} handles your information.`}>
+  <article class="section policy">
+    <div class="wrap policy-wrap">
+      <PolicyHeader
+        title="Privacy policy"
+        intro={`What the ${site.name} (“we”) collects when you use this site, why, and the choices you have.`}
+      />
+
+      <h2>The short version</h2>
+      <ul>
+        <li>We only collect what you type into our form.</li>
+        <li>We use it to keep you posted about the Alliance and to reply to you.</li>
+        <li>We never sell or rent your information. Sponsors and advertisers don't get it.</li>
+        <li>This site uses no tracking cookies and no ad trackers.</li>
+        <li>You can unsubscribe or ask us to delete your information at any time.</li>
+      </ul>
+
+      <h2>What we collect</h2>
+      <p>When you fill in the form, we receive:</p>
+      <ul>
+        <li>Your email address. This is the only required field.</li>
+        <li>Anything else you choose to share: your name, role, which LMS you work with, what kind of school or organization you're at and its name, and, if you're a sponsor or have a question, your company and message.</li>
+        <li>The address of the page you sent the form from.</li>
+      </ul>
+      <p>
+        To stop spam, our sign-up system also makes a scrambled code from your internet (IP) address.
+        It uses that code to limit how many times the form can be sent from one place. The code can't
+        be turned back into your address.
+      </p>
+      <p>
+        Like most websites, our hosting provider may keep standard technical logs, such as IP
+        address, browser type and the pages requested, to keep the site running and secure.
+      </p>
+
+      <h2>What we don't collect</h2>
+      <p>
+        No tracking cookies, analytics trackers or advertising pixels. Our fonts are served from our
+        own site, so loading a page doesn't send your visit to a font service.
+      </p>
+
+      <h2>How we use it</h2>
+      <ul>
+        <li>To send you news about the Alliance, such as the newsletter and new features as they open.</li>
+        <li>To reply to sponsorship enquiries and questions.</li>
+        <li>To understand our members in general, for example how many work with each LMS, so we build the right things.</li>
+      </ul>
+      <p>We'll only email you about the Alliance. Every email will include a way to unsubscribe.</p>
+
+      <h2>Who we share it with</h2>
+      <p>
+        We don't sell, rent or trade your information. We don't give it to sponsors or advertisers.
+        If a sponsor wants to reach members, they do it through us, for example a sponsored spot in the
+        newsletter, without receiving your details.
+      </p>
+      <p>
+        We use a small number of service providers to run the Alliance, such as website hosting and,
+        later, email sending. They handle your information only to provide those services to us. We may
+        also share information if the law requires it.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep your information while you're on our list or a member. If you ask us to delete it, we
+        will, apart from anything we're required to keep.
+      </p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>Unsubscribe using the link in any email.</li>
+        <li>Ask to see, correct or delete the information we have about you.</li>
+      </ul>
+      <p>To ask, <ContactLine /></p>
+
+      <h2>Children</h2>
+      <p>
+        This site is for adults who work in education and training. It isn't meant for children, and
+        we don't knowingly collect information from them.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If we change this policy, we'll update it here and change the date at the top. If a change is
+        significant, we'll also tell people on our list by email.
+      </p>
+
+      <h2>Questions</h2>
+      <p><ContactLine /></p>
+    </div>
+  </article>
+</Base>

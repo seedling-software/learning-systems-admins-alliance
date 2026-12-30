@@ -1,0 +1,68 @@
+---
+// The shared look: every page uses this head, header and footer.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/playfair-display';
+import '../styles/site.css';
+import { site } from '../lib/site.js';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const year = new Date().getFullYear();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!site.launched && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a href="/" class="brand" aria-label={`${site.name}, home`}>
+          <span class="mark" aria-hidden="true">{site.initials}</span>
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="/#about">About</a>
+          <a href="/#membership">Membership</a>
+          <a href="/#sponsors">Sponsors</a>
+          <a href="/#join" class="btn btn-small">Join the list</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <a href="/" class="brand">
+          <span class="mark" aria-hidden="true">{site.initials}</span>
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <p>An independent professional association. Not affiliated with any LMS vendor.</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/privacy" aria-current={current('/privacy')}>Privacy</a>
+          <a href="/terms" aria-current={current('/terms')}>Terms</a>
+          <a href="/?topic=question#join">Contact</a>
+        </nav>
+        <p class="copy">&copy; {year} {site.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

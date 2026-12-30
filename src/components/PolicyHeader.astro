@@ -1,0 +1,17 @@
+---
+// Title block for the Privacy and Terms pages.
+import { site } from '../lib/site.js';
+interface Props { title: string; intro: string }
+const { title, intro } = Astro.props;
+---
+<header class="policy-head">
+  <p class="eyebrow"><span class="rule"></span>Plain language</p>
+  <h1>{title}</h1>
+  <p class="lede">{intro}</p>
+  <p class="policy-date">Last updated {site.policiesUpdated}</p>
+  {!site.launched && (
+    <p class="policy-draft">
+      This is a draft. It is being reviewed before the Alliance officially launches, and it may change.
+    </p>
+  )}
+</header>
