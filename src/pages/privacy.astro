@@ -16,7 +16,7 @@ import { site } from '../lib/site.js';
 
       <h2>The short version</h2>
       <ul>
-        <li>We only collect what you type into our form.</li>
+        <li>We collect what you type into our form, plus the page you sent it from and a short-lived code that helps us stop spam.</li>
         <li>We use it to keep you posted about the Alliance and to reply to you.</li>
         <li>We never sell or rent your information. Sponsors and advertisers don't get it.</li>
         <li>This site uses no tracking cookies and no ad trackers.</li>
@@ -32,8 +32,9 @@ import { site } from '../lib/site.js';
       </ul>
       <p>
         To stop spam, our sign-up system also makes a scrambled code from your internet (IP) address.
-        It uses that code to limit how many times the form can be sent from one place. The code can't
-        be turned back into your address.
+        It uses that code to limit how many times the form can be sent from one place. The code is made
+        with a secret key, so it can't be turned back into your address without that key. We delete it
+        after about a day.
       </p>
       <p>
         Like most websites, our hosting provider may keep standard technical logs, such as IP
