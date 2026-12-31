@@ -32,12 +32,13 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     <a class="skip" href="#main">Skip to content</a>
     <header class="header">
       <div class="wrap header-inner">
-        <a href="/" class="brand" aria-label={`${site.name}, home`}>
+        <a href="/" class="brand">
           <span class="mark" aria-hidden="true">{site.initials}</span>
           <span class="brand-name">{site.name}</span>
         </a>
         <nav class="nav" aria-label="Main">
           <a href="/#about">About</a>
+          <a href="/resources" aria-current={path.startsWith('/resources') ? 'page' : undefined}>Resources</a>
           <a href="/#membership">Membership</a>
           <a href="/#sponsors">Sponsors</a>
           <a href="/#join" class="btn btn-small">Join the list</a>
@@ -57,6 +58,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
         </a>
         <p>An independent professional association. Not affiliated with any LMS vendor.</p>
         <nav class="footer-nav" aria-label="Footer">
+          <a href="/resources" aria-current={current('/resources')}>Resources</a>
           <a href="/privacy" aria-current={current('/privacy')}>Privacy</a>
           <a href="/terms" aria-current={current('/terms')}>Terms</a>
           <a href="/?topic=question#join">Contact</a>

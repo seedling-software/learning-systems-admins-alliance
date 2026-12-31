@@ -1,0 +1,92 @@
+---
+// One resource piece. Drafts get a page only on this computer; planned pieces never do.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate } from '../../lib/resources.js';
+
+export async function getStaticPaths() {
+  const all = await getCollection('resources');
+  return all
+    .filter((r) => r.data.status === 'published' || (import.meta.env.DEV && r.data.status === 'draft'))
+    .map((r) => ({ params: { slug: r.id }, props: { entry: r } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const covers = d.lms.includes('All') ? 'Any LMS' : d.lms.join(', ');
+const isChecklist = d.kind === 'Checklist';
+---
+<Base title={d.title} description={d.summary}>
+  <article class="section resource">
+    <div class="wrap resource-wrap">
+      <p class="crumb"><a href="/resources">&larr; All resources</a></p>
+      <header class="resource-head">
+        <p class="eyebrow"><span class="rule"></span>{d.kind}</p>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+        <dl class="resource-meta">
+          <div><dt>Covers</dt><dd>{covers}</dd></div>
+          <div><dt>Topic</dt><dd>{d.topic}</dd></div>
+          {d.lastChecked && <div><dt>Last checked</dt><dd>{formatDate(d.lastChecked)}</dd></div>}
+        </dl>
+        {d.status === 'draft' && (
+          <p class="policy-draft">Draft: this page is only on this computer. It isn't on the live site yet.</p>
+        )}
+        {isChecklist && (
+          <div class="resource-tools" id="tools" hidden>
+            <button type="button" class="btn btn-ghost btn-small" id="print">Print this checklist</button>
+            <p class="tools-note">You can tick items as you go. Ticks aren't saved, so print it if you need a record.</p>
+          </div>
+        )}
+      </header>
+
+      <div class:list={['prose', { 'is-checklist': isChecklist }]}>
+        <Content />
+      </div>
+
+      {d.sources.length > 0 && (
+        <section class="resource-sources" aria-labelledby="sources-h">
+          <h2 id="sources-h">Official docs and sources</h2>
+          <ul>
+            {d.sources.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a></li>)}
+          </ul>
+        </section>
+      )}
+
+      <p class="resource-report">
+        Something wrong or out of date?{' '}
+        <a href={`/?topic=question&about=${entry.id}#join`}>Tell us</a> and we'll fix it.
+      </p>
+
+      <aside class="resource-cta" aria-labelledby="cta-h">
+        <h2 id="cta-h">Get new resources by email</h2>
+        <p>Join the list and the weekly newsletter will bring you new checklists and templates, plus what changed in each LMS. Free.</p>
+        <a href="/#join" class="btn">Join the list &rarr;</a>
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<script>
+  // Turn the checklist's boxes into real, labeled checkboxes. Without this script they stay
+  // as printable empty boxes.
+  document.querySelectorAll<HTMLInputElement>('.is-checklist li > input[type=checkbox]').forEach((box, i) => {
+    const li = box.parentElement as HTMLElement;
+    const text = document.createElement('span');
+    text.id = `item-${i}`;
+    while (box.nextSibling) text.appendChild(box.nextSibling);
+    li.appendChild(text);
+    box.disabled = false;
+    box.setAttribute('aria-labelledby', text.id);
+    text.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      box.click();
+    });
+  });
+  const tools = document.getElementById('tools');
+  if (tools) {
+    tools.hidden = false;
+    document.getElementById('print')?.addEventListener('click', () => window.print());
+  }
+</script>

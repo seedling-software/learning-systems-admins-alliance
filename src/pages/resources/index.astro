@@ -1,0 +1,114 @@
+---
+// The resource library's front page: every live piece, with filters by topic and LMS.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { topics, platforms, formatDate, showPlanned } from '../../lib/resources.js';
+
+const all = await getCollection('resources');
+const visible = all.filter((r) => r.data.status === 'published' || showPlanned);
+const order = (t: string) => topics.indexOf(t);
+visible.sort(
+  (a, b) => order(a.data.topic) - order(b.data.topic) || a.data.title.localeCompare(b.data.title),
+);
+// The LMS filter only appears once some piece is about particular platforms.
+const hasPlatformPieces = visible.some((r) => !r.data.lms.includes('All'));
+const covers = (lms: string[]) => (lms.includes('All') ? 'Any LMS' : lms.join(', '));
+---
+<Base
+  title="Resources"
+  description="Free checklists, templates and how-tos for LMS admins, checked against official sources."
+>
+  <section class="section lib">
+    <div class="wrap">
+      <header class="lib-head">
+        <p class="eyebrow"><span class="rule"></span>Resource library</p>
+        <h1>Resources for <em>LMS admins</em></h1>
+        <p class="lede">
+          Checklists, templates and short how-tos for the jobs you do every term. Free to use, no
+          sign-up needed. Each one shows when we last checked it.
+        </p>
+      </header>
+
+      {visible.length === 0 ? (
+        <p class="body">The first resources are on their way. Join the list and we'll tell you when they're ready.</p>
+      ) : (
+        <>
+          <form class="filters" id="filters" hidden aria-label="Filter resources">
+            <div class="filter">
+              <label for="f-topic">Topic</label>
+              <select id="f-topic">
+                <option value="">All topics</option>
+                {topics.map((t) => <option>{t}</option>)}
+              </select>
+            </div>
+            {hasPlatformPieces && <div class="filter">
+              <label for="f-lms">Your LMS</label>
+              <select id="f-lms">
+                <option value="">Any LMS</option>
+                {platforms.map((p) => <option>{p}</option>)}
+              </select>
+            </div>}
+            <p class="filter-count" id="f-count" role="status"></p>
+          </form>
+
+          <ul class="lib-list" id="lib-list">
+            {visible.map((r) => {
+              const planned = r.data.status === 'planned';
+              return (
+                <li class:list={['lib-item', { planned }]} data-topic={r.data.topic} data-lms={r.data.lms.join('|')}>
+                  <p class="lib-kind">
+                    {r.data.kind}
+                    {planned && <span class="tag-flag">Planned</span>}
+                    {r.data.status === 'draft' && <span class="tag-flag">Draft</span>}
+                  </p>
+                  <h2>
+                    {planned ? r.data.title : <a href={`/resources/${r.id}`}>{r.data.title}</a>}
+                  </h2>
+                  <p class="lib-summary">{r.data.summary}</p>
+                  <p class="lib-meta">
+                    {[r.data.topic, covers(r.data.lms), r.data.lastChecked && `Checked ${formatDate(r.data.lastChecked)}`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="body lib-empty" id="lib-empty" hidden>
+            Nothing for that combination yet. Try another topic, or
+            <a href="/?topic=question#join">tell us what you'd find useful</a>.
+          </p>
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement | null;
+  if (form) {
+    const topic = document.getElementById('f-topic') as HTMLSelectElement;
+    const lms = document.getElementById('f-lms') as HTMLSelectElement | null;
+    const count = document.getElementById('f-count') as HTMLElement;
+    const empty = document.getElementById('lib-empty') as HTMLElement;
+    const items = [...document.querySelectorAll<HTMLElement>('#lib-list > li')];
+    const apply = () => {
+      let shown = 0;
+      for (const li of items) {
+        const lmsList = (li.dataset.lms || '').split('|');
+        const ok =
+          (!topic.value || li.dataset.topic === topic.value) &&
+          (!lms?.value || lmsList.includes('All') || lmsList.includes(lms.value));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `Showing ${shown} of ${items.length}`;
+      empty.hidden = shown > 0;
+    };
+    topic.addEventListener('change', apply);
+    lms?.addEventListener('change', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.hidden = false;
+    apply();
+  }
+</script>

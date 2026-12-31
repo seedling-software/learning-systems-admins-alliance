@@ -106,8 +106,14 @@ import { site, roles, lmsChoices, schoolTypes } from '../lib/site.js';
   document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) =>
     a.addEventListener('click', () => pick(a.dataset.pick)),
   );
-  const topic = new URLSearchParams(location.search).get('topic');
+  const params = new URLSearchParams(location.search);
+  const topic = params.get('topic');
   pick(topic === 'question' ? 'contact' : topic);
+  // "Something wrong?" links on resource pages pass ?about=<page>, so the message says which one.
+  const about = params.get('about');
+  if (topic === 'question' && about && /^[a-z0-9-]{1,80}$/.test(about) && !field('message').value) {
+    (field('message') as HTMLTextAreaElement).value = `About the resource page /resources/${about}: `;
+  }
 
   ['email', 'message'].forEach((n) => field(n).addEventListener('input', () => clearError(n)));
 
